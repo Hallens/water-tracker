@@ -52,6 +52,43 @@ if (!script.includes(readyOld)) throw new Error('cut-out ready check changed');
 script = script.replace(readyOld,
   "      if (v && v.paused && v._tries !== v.currentSrc) { v._tries = v.currentSrc; try { var pp = v.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {} }\n" + readyOld);
 
+// Opening screen: launch-image tags (from tools/make-launch-images.js) and the same drawing inline.
+const launchTagsFile = path.join(here, 'splash', 'launch-tags.html');
+const launchTags = fs.existsSync(launchTagsFile) ? fs.readFileSync(launchTagsFile, 'utf8').trim() : '';
+const splashJs = fs.readFileSync(path.join(here, 'splash.js'), 'utf8');
+const splashCss = `
+#wt-splash{position:fixed;inset:0;z-index:1000;pointer-events:none;transition:opacity .45s ease .2s}
+#wt-splash svg{display:block;width:100%;height:100%}
+#wt-splash .sp-dripwrap{transform-box:fill-box;transform-origin:50% 100%;animation:sp-bob 2.4s ease-in-out infinite}
+@keyframes sp-bob{50%{transform:translateY(-6px)}}
+#wt-splash .sp-lids ellipse{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:sp-blink 3.2s ease-in-out .5s infinite}
+@keyframes sp-blink{0%,90%,100%{transform:scaleY(0)}94%,96%{transform:scaleY(1)}}
+#wt-splash .sp-w1{animation:sp-sway 4s ease-in-out infinite alternate}
+#wt-splash .sp-w2{animation:sp-sway 5.5s ease-in-out infinite alternate-reverse}
+@keyframes sp-sway{to{transform:translateX(22px)}}
+#wt-splash .sp-bub{transform-box:fill-box;animation:sp-rise 3.6s ease-in infinite}
+#wt-splash .sp-b1{animation-delay:-.6s}#wt-splash .sp-b2{animation-delay:-1.2s}#wt-splash .sp-b3{animation-delay:-1.8s}#wt-splash .sp-b4{animation-delay:-2.4s}#wt-splash .sp-b5{animation-delay:-3s}#wt-splash .sp-b6{animation-delay:-.3s}
+@keyframes sp-rise{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-60px);opacity:0}}
+#wt-splash .sp-sea{transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+#wt-splash.out{opacity:0}
+#wt-splash.out .sp-sea{transform:translateY(-16%)}
+#wt-splash.out .sp-dripwrap{animation:sp-hop .55s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes sp-hop{45%{transform:translateY(-24px) scale(1.04)}100%{transform:translateY(-12px) scale(1.12)}}
+@media (prefers-reduced-motion: reduce){#wt-splash *{animation:none!important;transition:none!important}}
+`;
+const splashBoot = `<div id="wt-splash" aria-hidden="true"></div>
+<script>
+${splashJs}
+(function () {
+  var theme = 'auto';
+  try { theme = (JSON.parse(localStorage.getItem('water-tracker-v2') || '{}').settings || {}).theme || 'auto'; } catch (e) {}
+  var dark = theme === 'dark' || (theme !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  var el = document.getElementById('wt-splash');
+  el.innerHTML = wtSplashSVG(window.innerWidth, window.innerHeight, dark, false);
+  window.wtSplashStart = Date.now();
+})();
+</script>`;
+
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -70,7 +107,10 @@ const html = `<!doctype html>
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="fonts.css">
-<style>
+<link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+${launchTags}
+<style>${splashCss}
 html,body{margin:0;height:100%;background:#EAF8FF;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 @media (prefers-color-scheme: dark){html,body{background:#0B1C2B}}
 body{-webkit-tap-highlight-color:transparent}
@@ -84,6 +124,7 @@ ${styles}
 </style>
 </head>
 <body>
+${splashBoot}
 <div id="app"></div>
 <template id="wt-tpl">${markup}</template>
 <script src="vendor/preact.js"></script>

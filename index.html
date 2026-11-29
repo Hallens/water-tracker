@@ -16,7 +16,48 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="fonts.css">
+<link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/launch-1320x2868-light.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/launch-1320x2868-dark.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/launch-1206x2622-light.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/launch-1206x2622-dark.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/launch-1290x2796-light.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/launch-1290x2796-dark.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/launch-1179x2556-light.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/launch-1179x2556-dark.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/launch-1284x2778-light.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/launch-1284x2778-dark.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/launch-1170x2532-light.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/launch-1170x2532-dark.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/launch-1125x2436-light.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/launch-1125x2436-dark.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/launch-1242x2688-light.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/launch-1242x2688-dark.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/launch-828x1792-light.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/launch-828x1792-dark.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/launch-750x1334-light.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/launch-750x1334-dark.png">
 <style>
+#wt-splash{position:fixed;inset:0;z-index:1000;pointer-events:none;transition:opacity .45s ease .2s}
+#wt-splash svg{display:block;width:100%;height:100%}
+#wt-splash .sp-dripwrap{transform-box:fill-box;transform-origin:50% 100%;animation:sp-bob 2.4s ease-in-out infinite}
+@keyframes sp-bob{50%{transform:translateY(-6px)}}
+#wt-splash .sp-lids ellipse{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:sp-blink 3.2s ease-in-out .5s infinite}
+@keyframes sp-blink{0%,90%,100%{transform:scaleY(0)}94%,96%{transform:scaleY(1)}}
+#wt-splash .sp-w1{animation:sp-sway 4s ease-in-out infinite alternate}
+#wt-splash .sp-w2{animation:sp-sway 5.5s ease-in-out infinite alternate-reverse}
+@keyframes sp-sway{to{transform:translateX(22px)}}
+#wt-splash .sp-bub{transform-box:fill-box;animation:sp-rise 3.6s ease-in infinite}
+#wt-splash .sp-b1{animation-delay:-.6s}#wt-splash .sp-b2{animation-delay:-1.2s}#wt-splash .sp-b3{animation-delay:-1.8s}#wt-splash .sp-b4{animation-delay:-2.4s}#wt-splash .sp-b5{animation-delay:-3s}#wt-splash .sp-b6{animation-delay:-.3s}
+@keyframes sp-rise{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-60px);opacity:0}}
+#wt-splash .sp-sea{transition:transform .7s cubic-bezier(.3,.7,.3,1)}
+#wt-splash.out{opacity:0}
+#wt-splash.out .sp-sea{transform:translateY(-16%)}
+#wt-splash.out .sp-dripwrap{animation:sp-hop .55s cubic-bezier(.3,1.4,.5,1) forwards}
+@keyframes sp-hop{45%{transform:translateY(-24px) scale(1.04)}100%{transform:translateY(-12px) scale(1.12)}}
+@media (prefers-reduced-motion: reduce){#wt-splash *{animation:none!important;transition:none!important}}
+
 html,body{margin:0;height:100%;background:#EAF8FF;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 @media (prefers-color-scheme: dark){html,body{background:#0B1C2B}}
 body{-webkit-tap-highlight-color:transparent}
@@ -196,6 +237,93 @@ a{color:#1B6AB5}
 </style>
 </head>
 <body>
+<div id="wt-splash" aria-hidden="true"></div>
+<script>
+/* Opening screen. One drawing, used twice:
+   - build.js renders it to PNG launch images (what iPhone shows the instant the icon is tapped)
+   - the page draws the same SVG at the real screen size, animates it, then hands off to the app */
+(function (root) {
+  'use strict';
+  var OUT = 'stroke="#1F4466"';
+
+  function wave(W, y, amp, len, phase) {
+    var d = 'M' + phase + ' ' + y;
+    for (var x = 0; x < W + len; x += len) {
+      var x0 = x + phase;
+      d += ' C' + (x0 + len * 0.25) + ' ' + (y - amp) + ' ' + (x0 + len * 0.25) + ' ' + (y - amp) + ' ' + (x0 + len * 0.5) + ' ' + y;
+      d += ' S' + (x0 + len * 0.75) + ' ' + (y + amp) + ' ' + (x0 + len) + ' ' + y;
+    }
+    return d;
+  }
+
+  function drip(still) {
+    return '' +
+      '<ellipse cx="80" cy="262" rx="17" ry="10" fill="#2F8FD6" ' + OUT + ' stroke-width="5"/>' +
+      '<ellipse cx="128" cy="262" rx="17" ry="10" fill="#2F8FD6" ' + OUT + ' stroke-width="5"/>' +
+      '<ellipse cx="187" cy="198" rx="10" ry="15" transform="rotate(-25 187 198)" fill="#5DBBEE" ' + OUT + ' stroke-width="5"/>' +
+      '<ellipse cx="21" cy="198" rx="10" ry="15" transform="rotate(25 21 198)" fill="#5DBBEE" ' + OUT + ' stroke-width="5"/>' +
+      '<path d="M104 18C132 62 186 110 186 178A82 82 0 0 1 22 178C22 110 76 62 104 18Z" fill="url(#sp-body)" ' + OUT + ' stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M104 20c-7-8-5-17 5-21" fill="none" ' + OUT + ' stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="104" cy="214" rx="52" ry="34" fill="#E3F8FF" opacity="0.55"/>' +
+      '<ellipse cx="62" cy="120" rx="8" ry="19" transform="rotate(28 62 120)" fill="#FFFFFF" opacity="0.85"/>' +
+      '<circle cx="52" cy="150" r="5" fill="#FFFFFF" opacity="0.85"/>' +
+      '<ellipse cx="54" cy="192" rx="13" ry="8" fill="#F58FA0" opacity="0.6"/>' +
+      '<ellipse cx="154" cy="192" rx="13" ry="8" fill="#F58FA0" opacity="0.6"/>' +
+      '<ellipse cx="78" cy="160" rx="19" ry="22" fill="#FFFFFF" ' + OUT + ' stroke-width="4"/>' +
+      '<ellipse cx="130" cy="160" rx="19" ry="22" fill="#FFFFFF" ' + OUT + ' stroke-width="4"/>' +
+      '<circle cx="82" cy="165" r="11" fill="#173B59"/><circle cx="134" cy="165" r="11" fill="#173B59"/>' +
+      '<circle cx="86" cy="160" r="4.5" fill="#FFFFFF"/><circle cx="138" cy="160" r="4.5" fill="#FFFFFF"/>' +
+      '<circle cx="79" cy="170" r="2" fill="#FFFFFF"/><circle cx="131" cy="170" r="2" fill="#FFFFFF"/>' +
+      (still ? '' : '<g class="sp-lids"><ellipse cx="78" cy="160" rx="22" ry="25" fill="#6FC7F0"/><ellipse cx="130" cy="160" rx="22" ry="25" fill="#6FC7F0"/></g>') +
+      '<path d="M88 194q16 18 32 0" fill="none" ' + OUT + ' stroke-width="5" stroke-linecap="round"/>';
+  }
+
+  // W, H: screen size in CSS pixels. dark: dark theme. still: launch image (no eyelids drawn closed).
+  function splashSVG(W, H, dark, still) {
+    var c = dark
+      ? { bg1: '#0B1C2B', bg2: '#12304A', glow: '#3D9BEA', glowOp: 0.22, w1: '#17405E', w2: '#1F5276', text: '#E4F3FC', muted: '#A3BDD1', bub: '#8CCBF5' }
+      : { bg1: '#F3FBFF', bg2: '#CDEFFB', glow: '#FFFFFF', glowOp: 0.9, w1: '#9FDDF2', w2: '#6CC5F0', text: '#173B59', muted: '#4D6A85', bub: '#FFFFFF' };
+    var cx = W / 2, cy = Math.round(H * 0.40);
+    var dw = Math.min(170, W * 0.42), s = dw / 209, dh = 290 * s;
+    var titleY = cy + dh / 2 + 58, tagY = titleY + 32;
+    var wy = Math.round(H * 0.84);
+    var bubbles = [[0.16, 0.22, 7], [0.84, 0.17, 5], [0.12, 0.62, 5], [0.88, 0.58, 9], [0.74, 0.30, 4], [0.24, 0.40, 4], [0.66, 0.72, 6]];
+    var b = bubbles.map(function (p, i) {
+      return '<circle class="sp-bub sp-b' + i + '" cx="' + (p[0] * W).toFixed(1) + '" cy="' + (p[1] * H).toFixed(1) + '" r="' + p[2] + '" fill="' + c.bub + '" fill-opacity="' + (dark ? 0.25 : 0.7) + '" stroke="' + c.w2 + '" stroke-opacity="0.35" stroke-width="1.5"/>';
+    }).join('');
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Water Tracker">' +
+      '<defs>' +
+        '<linearGradient id="sp-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c.bg1 + '"/><stop offset="1" stop-color="' + c.bg2 + '"/></linearGradient>' +
+        '<radialGradient id="sp-glow"><stop offset="0" stop-color="' + c.glow + '" stop-opacity="' + c.glowOp + '"/><stop offset="1" stop-color="' + c.glow + '" stop-opacity="0"/></radialGradient>' +
+        '<linearGradient id="sp-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A4E7FB"/><stop offset="0.55" stop-color="#6CC5F0"/><stop offset="1" stop-color="#3B9FE3"/></linearGradient>' +
+        '<linearGradient id="sp-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c.w2 + '"/><stop offset="1" stop-color="' + (dark ? '#0F2A40' : '#3B9FE3') + '"/></linearGradient>' +
+      '</defs>' +
+      '<rect width="' + W + '" height="' + H + '" fill="url(#sp-bg)"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + Math.round(dw * 1.15) + '" fill="url(#sp-glow)"/>' +
+      b +
+      '<g class="sp-sea">' +
+        '<path class="sp-w1" d="' + wave(W, wy - 14, 9, W / 1.5, -W / 3) + ' V' + H + ' H' + (-W) + 'Z" fill="' + c.w1 + '" opacity="0.7"/>' +
+        '<path class="sp-w2" d="' + wave(W, wy, 11, W / 1.2, -W / 5) + ' V' + H + ' H' + (-W) + 'Z" fill="url(#sp-sea)"/>' +
+      '</g>' +
+      '<g class="sp-dripwrap"><g transform="translate(' + (cx - dw / 2).toFixed(1) + ' ' + (cy - dh / 2).toFixed(1) + ') scale(' + s.toFixed(4) + ')">' + drip(still) + '</g></g>' +
+      '<text x="' + cx + '" y="' + titleY.toFixed(1) + '" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="36" fill="' + c.text + '">Water Tracker</text>' +
+      '<text x="' + cx + '" y="' + tagY.toFixed(1) + '" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="700" font-size="17" fill="' + c.muted + '">Sip by sip with Drip</text>' +
+      '</svg>';
+  }
+
+  root.wtSplashSVG = splashSVG;
+  if (typeof module !== 'undefined') module.exports = splashSVG;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+(function () {
+  var theme = 'auto';
+  try { theme = (JSON.parse(localStorage.getItem('water-tracker-v2') || '{}').settings || {}).theme || 'auto'; } catch (e) {}
+  var dark = theme === 'dark' || (theme !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  var el = document.getElementById('wt-splash');
+  el.innerHTML = wtSplashSVG(window.innerWidth, window.innerHeight, dark, false);
+  window.wtSplashStart = Date.now();
+})();
+</script>
 <div id="app"></div>
 <template id="wt-tpl">
 <div class="wt-root {{rootClass}}" style="position: relative; width: 100%; max-width: 430px; margin: 0 auto; height: min(844px, 100dvh); box-sizing: border-box; background: var(--bg); color: var(--text); font-family: Nunito, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden;">
