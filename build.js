@@ -1,0 +1,99 @@
+// Builds index.html from the design-canvas source (src/Main.dc.html).
+// Run: node build.js
+const fs = require('fs');
+const path = require('path');
+const here = __dirname;
+const src = fs.readFileSync(path.join(here, 'src', 'Main.dc.html'), 'utf8');
+
+const CLIPS = {
+  '2480c99c78acffe96b511bcf54b473ae': 'idle',
+  '99eab85f7fe79ffb71df919f26be1ddc': 'happy',
+  '14b2cab4390c732888d575a272003228': 'sleepy',
+  '26cf0eb11c5ac6c02ff07354666589ab': 'thirsty',
+  'c925a23a2088e1b69d309bf47b3aa2a8': 'recovering',
+  '53e8f68b32e979b85fe131e69f675fb6': 'curious',
+  'a3c0bc3623c332dd5874f233e1f46bd8': 'excited'
+};
+
+function between(s, a, b) {
+  const i = s.indexOf(a); if (i < 0) throw new Error('missing ' + a);
+  const j = s.indexOf(b, i + a.length); if (j < 0) throw new Error('missing ' + b);
+  return s.slice(i + a.length, j);
+}
+
+let helmet = between(src, '<helmet>', '</helmet>');
+// Fonts are bundled (fonts.css) so the app works offline.
+helmet = helmet.replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\s*/g, '');
+const styles = [...helmet.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+
+let markup = between(src, '</helmet>', '</x-dc>');
+let script = between(src, '<script type="text/x-dc" data-dc-script', '</script>');
+script = script.slice(script.indexOf('>') + 1);
+
+for (const [id, name] of Object.entries(CLIPS)) {
+  script = script.split('/_blob/' + id).join('clips/drip-' + name + '.mp4');
+  markup = markup.split('/_blob/' + id).join('clips/drip-' + name + '.mp4');
+}
+if (/\/_blob\//.test(script + markup)) throw new Error('an uploaded file is still referenced by /_blob/');
+
+// iPhone only shows notifications through the service worker.
+const notifyOld = "new Notification('Time for some water', { body: 'Drip is getting thirsty.' });";
+if (!script.includes(notifyOld)) throw new Error('notification call changed');
+script = script.replace(notifyOld,
+  "if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(function (r) { r.showNotification('Time for some water', { body: 'Drip is getting thirsty.', icon: 'icons/icon-192.png' }); }); else new Notification('Time for some water', { body: 'Drip is getting thirsty.' });");
+
+// Mark the cut-out canvas live once it has drawn a frame, and nudge playback if iPhone held it back.
+const keyOld = "      try { wtCutout(c, v); } catch (err) { v.classList.add('wt-clip-raw'); c.style.display = 'none'; }";
+if (!script.includes(keyOld)) throw new Error('cut-out call changed');
+script = script.replace(keyOld,
+  "      try { wtCutout(c, v); c.classList.add('wt-live'); } catch (err) { v.classList.add('wt-clip-raw'); c.style.display = 'none'; }");
+const readyOld = "      if (!v || !c || v.readyState < 2 || v.classList.contains('wt-clip-raw')) return;";
+if (!script.includes(readyOld)) throw new Error('cut-out ready check changed');
+script = script.replace(readyOld,
+  "      if (v && v.paused && v._tries !== v.currentSrc) { v._tries = v.currentSrc; try { var pp = v.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {} }\n" + readyOld);
+
+const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Water Tracker</title>
+<meta name="description" content="Track your water with Drip.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Water">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#EAF8FF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B1C2B" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<style>
+html,body{margin:0;height:100%;background:#EAF8FF;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+@media (prefers-color-scheme: dark){html,body{background:#0B1C2B}}
+body{-webkit-tap-highlight-color:transparent}
+#app>.wt-root{height:100dvh!important;max-width:none!important}
+/* Show the drawn Drip until a clip frame has actually been drawn (e.g. Low Power Mode blocks video). */
+.wt-hasclip>div:not(.wt-clipwrap){visibility:visible!important}
+.wt-hasclip:has(.wt-clipc.wt-live)>div:not(.wt-clipwrap){visibility:hidden!important}
+.wt-hasclip:has(.wt-clip-raw)>div:not(.wt-clipwrap){visibility:hidden!important}
+.wt-clipc:not(.wt-live){visibility:hidden}
+${styles}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="wt-tpl">${markup}</template>
+<script src="vendor/preact.js"></script>
+<script src="runtime.js"></script>
+<script>
+${script}
+</script>
+<script src="boot.js"></script>
+</body>
+</html>
+`;
+fs.writeFileSync(path.join(here, 'index.html'), html);
+console.log('index.html written', html.length, 'bytes');
