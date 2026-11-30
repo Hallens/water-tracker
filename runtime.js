@@ -33,7 +33,9 @@
     node.childNodes.forEach(function (c) { var f = compile(c); if (f) out.push(f); });
     return function (sc) {
       var r = [];
-      for (var i = 0; i < out.length; i++) { var v = out[i](sc); if (v != null) r.push(v); }
+      // Keep a null placeholder for a hidden <sc-if> so every sibling keeps its position between renders.
+      // (Dropping it shifts the siblings, and Preact then moves the wrong DOM nodes when tabs switch.)
+      for (var i = 0; i < out.length; i++) { var v = out[i](sc); r.push(v == null ? null : v); }
       return r;
     };
   }

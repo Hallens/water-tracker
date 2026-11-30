@@ -50,7 +50,39 @@ script = script.replace(keyOld,
 const readyOld = "      if (!v || !c || v.readyState < 2 || v.classList.contains('wt-clip-raw')) return;";
 if (!script.includes(readyOld)) throw new Error('cut-out ready check changed');
 script = script.replace(readyOld,
-  "      if (v && v.paused && v._tries !== v.currentSrc) { v._tries = v.currentSrc; try { var pp = v.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {} }\n" + readyOld);
+  "      var tnow = Date.now();\n" +
+  "      if (v && v.paused && (!v._lastTry || tnow - v._lastTry > 1000)) { v._lastTry = tnow; try { var pp = v.play(); if (pp && pp.catch) pp.catch(function () {}); } catch (e) {} }\n" +
+  "      if (v && c && !c.classList.contains('wt-live')) wtSnapShow(c, v.getAttribute('src'));\n" + readyOld);
+const liveOld = "      try { wtCutout(c, v); c.classList.add('wt-live'); }";
+if (!script.includes(liveOld)) throw new Error('live patch missing');
+script = script.replace(liveOld, "      try { wtCutout(c, v); c.classList.add('wt-live'); wtSnapKeep(c, v); }");
+
+// Last good frame of each Drip clip, so coming back to Today (or a video iPhone holds back) shows the current Drip at once.
+script = `var WT_SNAP = {};
+function wtSnapShow(c, src) {
+  if (!src) return;
+  var sn = WT_SNAP[src];
+  if (!sn) {
+    try { var u = localStorage.getItem('wt-snap:' + src); if (u) { var im = new Image(); im.src = u; WT_SNAP[src] = sn = { img: im, t: 0, saved: true }; } } catch (e) {}
+  }
+  if (!sn) return;
+  var w = sn.img.naturalWidth !== undefined ? sn.img.naturalWidth : sn.img.width;
+  if (!w) return;
+  var x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(sn.img, 0, 0, c.width, c.height);
+  c.classList.add('wt-live');
+}
+function wtSnapKeep(c, v) {
+  var src = v.getAttribute('src'); if (!src) return;
+  var sn = WT_SNAP[src], now = Date.now(), own = sn && sn.img.getContext;
+  if (own && now - sn.t < 400) return;
+  var k = own ? sn.img : document.createElement('canvas');
+  k.width = c.width; k.height = c.height;
+  k.getContext('2d').drawImage(c, 0, 0);
+  WT_SNAP[src] = sn = { img: k, t: now, saved: !!(sn && sn.saved) };
+  // Keep one calm frame per clip for the next launch (early in the clip, before the end-of-clip flare).
+  if (!sn.saved && v.currentTime > 0.8 && v.currentTime < 2.5) { try { localStorage.setItem('wt-snap:' + src, k.toDataURL('image/png')); sn.saved = true; } catch (e) {} }
+}
+` + script;
 
 // Opening screen: launch-image tags (from tools/make-launch-images.js) and the same drawing inline.
 const launchTagsFile = path.join(here, 'splash', 'launch-tags.html');
@@ -114,7 +146,12 @@ ${launchTags}
 html,body{margin:0;height:100%;background:#EAF8FF;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 @media (prefers-color-scheme: dark){html,body{background:#0B1C2B}}
 body{-webkit-tap-highlight-color:transparent}
-#app>.wt-root{height:100dvh!important;max-width:none!important}
+html,body{position:fixed;inset:0;overflow:hidden}
+#app>.wt-root{position:fixed!important;inset:0!important;height:auto!important;max-width:none!important;margin:0!important}
+.wt-root .wt-scroll{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* Tab bar sits on the bottom edge, with room for the home indicator. */
+.wt-root>nav{margin:0!important;border-radius:26px 26px 0 0!important;border-bottom:0!important;padding:8px max(10px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left))!important}
+.wt-root>nav .wt-navind{top:8px;bottom:calc(8px + env(safe-area-inset-bottom));left:max(10px, env(safe-area-inset-left));width:calc((100% - max(10px, env(safe-area-inset-left)) - max(10px, env(safe-area-inset-right)) - 12px) / 4)}
 /* Show the drawn Drip until a clip frame has actually been drawn (e.g. Low Power Mode blocks video). */
 .wt-hasclip>div:not(.wt-clipwrap){visibility:visible!important}
 .wt-hasclip:has(.wt-clipc.wt-live)>div:not(.wt-clipwrap){visibility:hidden!important}

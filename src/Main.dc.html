@@ -553,7 +553,7 @@ a{color:#1B6AB5}
                 <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 800"><span>{{qq.name}}</span><span style="font-weight: 700; color: var(--muted)">{{qq.progText}}</span></div>
                 <div role="progressbar" aria-label="{{qq.aria}}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{qq.pct}}" style="height: 10px; background: var(--track); border-radius: 999px; overflow: hidden"><div style="{{qq.barStyle}}"></div></div>
               </div>
-              <span class="wt-display" style="{{qq.rewardStyle}}">{{qq.reward}}</span>
+              <sc-if value="{{qq.canClaim}}" hint-placeholder-val="{{ false }}"><button class="wt-display wt-press wt-chunky-deep wt-claim" type="button" onClick="{{qq.claim}}" aria-label="{{qq.claimAria}}" style="flex-shrink: 0; min-width: 64px; min-height: 40px; padding: 6px 12px; border: 0; border-radius: 999px; background: var(--btn); color: #FFFFFF; font-size: 14px; cursor: pointer; box-shadow: 0 4px 0 var(--chunkdeep)">{{qq.claimLabel}}</button></sc-if><sc-if value="{{qq.noClaim}}" hint-placeholder-val="{{ true }}"><span class="wt-display" style="{{qq.rewardStyle}}">{{qq.reward}}</span></sc-if>
             </div>
           </sc-for>
         </section>
@@ -1125,7 +1125,8 @@ function wtLoad() {
     graceSince: data.graceSince || null,
     ocean: data.ocean || null,
     notice: data.notice || null,
-    celebratedDay: data.celebratedDay || null
+    celebratedDay: data.celebratedDay || null,
+    claimed: data.claimed && typeof data.claimed === 'object' ? data.claimed : {}
   };
 }
 
@@ -1268,7 +1269,7 @@ class Component extends DCLogic {
     var prevState = this._prev || s;
     this._prev = s;
     if (prevState === s) return;
-    if (s.entries !== prevState.entries || s.settings !== prevState.settings || s.types !== prevState.types || s.shortcuts !== prevState.shortcuts || s.unlocked !== prevState.unlocked || s.goalHistory !== prevState.goalHistory || s.graceSince !== prevState.graceSince || s.ocean !== prevState.ocean || s.notice !== prevState.notice || s.celebratedDay !== prevState.celebratedDay) {
+    if (s.entries !== prevState.entries || s.settings !== prevState.settings || s.types !== prevState.types || s.shortcuts !== prevState.shortcuts || s.unlocked !== prevState.unlocked || s.goalHistory !== prevState.goalHistory || s.graceSince !== prevState.graceSince || s.ocean !== prevState.ocean || s.notice !== prevState.notice || s.celebratedDay !== prevState.celebratedDay || s.claimed !== prevState.claimed) {
       this.save();
     }
     var recordsChanged = s.entries !== prevState.entries || s.goalHistory !== prevState.goalHistory || s.settings.grace !== prevState.settings.grace || s.graceSince !== prevState.graceSince;
@@ -1301,7 +1302,7 @@ class Component extends DCLogic {
       var m = this.model(s, Date.now());
       window.localStorage.setItem(WT_KEY, JSON.stringify({
         entries: s.entries, settings: s.settings, types: s.types, shortcuts: s.shortcuts, unlocked: s.unlocked, nextId: s.nextId,
-        goalHistory: s.goalHistory, graceSince: s.graceSince, ocean: s.ocean, notice: s.notice, celebratedDay: s.celebratedDay,
+        goalHistory: s.goalHistory, graceSince: s.graceSince, ocean: s.ocean, notice: s.notice, celebratedDay: s.celebratedDay, claimed: s.claimed,
         // Derived daily completion records (one per calendar day), kept for reference; always recomputed from entries.
         days: m.status
       }));
@@ -1392,7 +1393,8 @@ class Component extends DCLogic {
     var byDay = {};
     s.entries.forEach((e) => { var k = wtKey(new Date(e.ts)); var d = byDay[k] || (byDay[k] = { ml: 0, n: 0 }); d.ml += e.ml; d.n++; });
     var xp = 0;
-    Object.keys(byDay).forEach((k) => { var d = byDay[k], g = this.goalFor(k, s); xp += Math.round(d.ml / 25); if (d.n >= 3) xp += 20; if (d.ml >= g / 2) xp += 30; if (d.ml >= g) xp += 50; });
+    var tk = wtKey(new Date()), cl = (s.claimed && s.claimed[tk]) || [];
+    Object.keys(byDay).forEach((k) => { var d = byDay[k], g = this.goalFor(k, s), ok = (i) => k !== tk || cl.indexOf(i) >= 0; xp += Math.round(d.ml / 25); if (d.n >= 3 && ok(0)) xp += 20; if (d.ml >= g / 2 && ok(1)) xp += 30; if (d.ml >= g && ok(2)) xp += 50; });
     var level = 1, into = xp, need = 100;
     while (into >= need) { into -= need; level++; need = 100 + 50 * (level - 1); }
     var titles = ['Tide Pool Paddler', 'Reef Swimmer', 'Lagoon Glider', 'Kelp Forest Diver', 'Open Sea Voyager', 'Deep Blue Legend'];
@@ -1471,6 +1473,28 @@ class Component extends DCLogic {
       else { this.setState({ shownTotal: null }); this.raf = null; }
     };
     this.raf = requestAnimationFrame(step);
+  }
+
+  // Collect a finished daily quest: its XP lands now, with bubbles and a chime.
+  claimQuest(i, xp) {
+    var day = wtKey(new Date());
+    var before = this.xpInfo(this.state).level;
+    this.setState((s) => {
+      var c = Object.assign({}, s.claimed || {}), list = (c[day] || []).slice();
+      if (list.indexOf(i) < 0) list.push(i);
+      var keep = {}; keep[day] = list; // only today's claims matter; older days count automatically
+      return { claimed: keep };
+    }, () => {
+      var after = this.xpInfo(this.state).level;
+      this.chime(true);
+      try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+      this.showToast(after > before ? '+' + xp + ' XP — level ' + after + '!' : '+' + xp + ' XP collected');
+      if (this.animOn()) {
+        var id = 'claim' + Date.now();
+        this.setState((s) => ({ pops: s.pops.concat([0, 1, 2, 3, 4].map((k) => ({ id: id + '-' + k, left: 60 + k * 60, size: 8 + (k % 3) * 4, delay: k * 0.07, drift: (k % 2 ? 1 : -1) * 14 }))) }));
+        this.later(() => this.setState((s) => ({ pops: s.pops.filter((p) => String(p.id).indexOf(id) !== 0) })), 3200);
+      }
+    });
   }
 
   showToast(text, undo) {
@@ -1687,7 +1711,7 @@ class Component extends DCLogic {
     try { window.localStorage.removeItem(WT_KEY); window.localStorage.removeItem(WT_OLD_KEY); } catch (e) {}
     var today = wtKey(new Date());
     this.setState({
-      entries: [], settings: Object.assign({}, WT_DEFAULT_SETTINGS), types: WT_DEFAULT_TYPES.slice(), shortcuts: [], unlocked: {}, nextId: 1,
+      entries: [], settings: Object.assign({}, WT_DEFAULT_SETTINGS), types: WT_DEFAULT_TYPES.slice(), shortcuts: [], unlocked: {}, nextId: 1, claimed: {},
       goalHistory: [{ from: '0000-00-00', ml: WT_DEFAULT_SETTINGS.goalMl }], graceSince: null, ocean: { day: today, streak: 0, missedRun: 0, level: 100, state: 'healthy' }, notice: null, celebratedDay: null,
       lastAddedId: null, lastAdd: null, editId: null, confirmReset: false, hDay: today, hWeekEnd: today, hMonth: today.slice(0, 7),
       goalDraft: '', goalError: '', notifyState: 'idle', tab: 'today'
@@ -1926,15 +1950,19 @@ class Component extends DCLogic {
       { name: 'Reach half your goal', f: xt.ml / (goal / 2), prog: Math.min(100, Math.floor(xt.ml / (goal / 2) * 100)) + '%', xp: 30 },
       { name: 'Hit today’s goal', f: xt.ml / goal, prog: Math.min(100, Math.floor(xt.ml / goal * 100)) + '%', xp: 50 }
     ];
-    var quests = questDefs.map((q) => {
-      var done = q.f >= 1;
+    var claimedToday = (s.claimed && s.claimed[todayKey]) || [];
+    var quests = questDefs.map((q, qi) => {
+      var done = q.f >= 1, claimed = done && claimedToday.indexOf(qi) >= 0, canClaim = done && !claimed;
       return {
+        canClaim: canClaim, noClaim: !canClaim, claim: () => this.claimQuest(qi, q.xp),
+        claimAria: 'Claim ' + q.xp + ' XP for ' + q.name,
         name: q.name, done: done, notDone: !done, progText: q.prog, pct: Math.min(100, Math.floor(q.f * 100)),
         aria: q.name + ': ' + (done ? 'complete' : q.prog) + ', reward ' + q.xp + ' XP',
         barStyle: qBar(q.f),
         iconClass: done ? 'wt-qdone' : '',
         iconStyle: 'width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; ' + (done ? 'background: var(--sel); color: var(--selt); box-shadow: 0 3px 0 var(--chunkdeep)' : 'background: var(--accent); color: var(--ink)'),
-        reward: done ? 'Done' : '+' + q.xp + ' XP',
+        reward: claimed ? '✓ +' + q.xp : '+' + q.xp + ' XP',
+        claimLabel: 'Claim +' + q.xp,
         rewardStyle: 'flex-shrink: 0; min-width: 64px; text-align: center; padding: 6px 10px; border-radius: 999px; font-size: 14px; ' + (done ? 'background: var(--sel); color: var(--selt)' : 'background: var(--soft); color: var(--ink); border: 1px solid var(--line)')
       };
     });
@@ -1944,7 +1972,7 @@ class Component extends DCLogic {
       levelAria: 'Level ' + xi.level + ', ' + xi.title + ': ' + xi.into + ' of ' + xi.need + ' XP to the next level',
       xpBarStyle: qBar(xi.into / xi.need),
       quests: quests,
-      questsDone: quests.filter((q) => q.done).length + ' of 3 done',
+      questsDone: quests.filter((q) => q.canClaim).length ? quests.filter((q) => q.canClaim).length + ' to claim' : quests.filter((q) => q.done).length + ' of 3 done',
       streakNum: stats.current,
       streakChipColor: stats.current > 0 ? 'var(--ink)' : 'var(--muted)',
       rootClass: 't-' + st.theme + (anim ? '' : ' wt-noanim') + (s.pageHidden ? ' wt-paused' : ''),
