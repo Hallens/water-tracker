@@ -117,6 +117,8 @@ ${splashJs}
   var dark = theme === 'dark' || (theme !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
   var el = document.getElementById('wt-splash');
   el.innerHTML = wtSplashSVG(window.innerWidth, window.innerHeight, dark, false);
+  var tc = document.querySelectorAll('meta[name="theme-color"]');
+  for (var i = 0; i < tc.length; i++) { tc[i].removeAttribute('media'); tc[i].setAttribute('content', dark ? '#12293D' : '#FFFFFF'); }
   window.wtSplashStart = Date.now();
 })();
 </script>`;
@@ -132,8 +134,8 @@ const html = `<!doctype html>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Water">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#EAF8FF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B1C2B" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12293D" media="(prefers-color-scheme: dark)">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
