@@ -60,6 +60,11 @@
 
 html,body{margin:0;height:100%;background:#EAF8FF;overscroll-behavior:none;-webkit-text-size-adjust:100%}
 @media (prefers-color-scheme: dark){html,body{background:#0B1C2B}}
+/* Behind the app, use the tab bar's color: anything iPhone shows below the app then reads as part of the bar. */
+html:has(.wt-root){background:#FFFFFF}
+html:has(.wt-root.t-dark){background:#12293D}
+@media (prefers-color-scheme: dark){html:has(.wt-root.t-auto){background:#12293D}}
+html:has(.wt-root) body{background:transparent}
 body{-webkit-tap-highlight-color:transparent}
 html,body{position:fixed;top:0;left:0;right:0;height:var(--wt-h,100dvh);overflow:hidden}
 #app>.wt-root{position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;height:var(--wt-h,100dvh)!important;max-width:none!important;margin:0!important}
