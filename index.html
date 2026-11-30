@@ -71,6 +71,8 @@ html,body{position:fixed;top:0;left:0;right:0;height:var(--wt-h,100dvh);overflow
 .wt-root .wt-scroll{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 /* Tab bar sits on the bottom edge, with room for the home indicator. */
 .wt-root>nav{margin:0!important;border-radius:26px 26px 0 0!important;border-bottom:0!important;padding:8px max(10px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left))!important}
+html.wt-strip .wt-root>nav{padding-bottom:6px!important}
+html.wt-strip .wt-root>nav .wt-navind{bottom:6px!important}
 .wt-root>nav .wt-navind{top:8px;bottom:calc(8px + env(safe-area-inset-bottom));left:max(10px, env(safe-area-inset-left));width:calc((100% - max(10px, env(safe-area-inset-left)) - max(10px, env(safe-area-inset-right)) - 12px) / 4)}
 /* Show the drawn Drip until a clip frame has actually been drawn (e.g. Low Power Mode blocks video). */
 .wt-hasclip>div:not(.wt-clipwrap){visibility:visible!important}

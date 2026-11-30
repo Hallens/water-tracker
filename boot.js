@@ -2,7 +2,16 @@
 
 // The app fills exactly the area iPhone lets the page draw in.
 (function () {
-  function fit() { document.documentElement.style.setProperty('--wt-h', window.innerHeight + 'px'); }
+  function fit() {
+    var h = window.innerHeight;
+    document.documentElement.style.setProperty('--wt-h', h + 'px');
+    // When iPhone keeps its own strip under the page (home-screen app), the home bar line sits in that strip,
+    // so the tab bar doesn't need its own room for it.
+    var landscape = Math.abs(window.orientation || 0) === 90;
+    var sh = landscape ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    var strip = !!window.navigator.standalone && sh - h > 20 && sh - h < 120;
+    document.documentElement.classList.toggle('wt-strip', strip);
+  }
   fit();
   window.addEventListener('resize', fit);
   window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
