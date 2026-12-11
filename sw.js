@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION whenever any file changes so phones pick up the update.
-const VERSION = 'wt-v7';
+const VERSION = 'wt-v8';
 const CORE = [
   './',
   'index.html',
