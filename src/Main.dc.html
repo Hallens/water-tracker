@@ -269,6 +269,15 @@ a{color:#1B6AB5}
         </sc-if>
 
         <p style="margin: 0; font-size: 18px; font-weight: 700">{{greeting}}</p>
+        <sc-if value="{{showNews}}" hint-placeholder-val="{{ false }}">
+          <div role="note" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 8px 12px 14px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--primary); border-radius: 16px; box-shadow: var(--shadow)">
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+              <span class="wt-display" style="font-size: 15px; color: var(--ink)">{{newsTitle}}</span>
+              <span style="font-size: 13px; color: var(--muted); line-height: 1.4">{{newsText}}</span>
+            </span>
+            <button class="wt-ghost wt-press" type="button" onClick="{{dismissNews}}" style="flex-shrink: 0; min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 800; cursor: pointer; font-family: inherit">Got it</button>
+          </div>
+        </sc-if>
 
         <sc-if value="{{showBroken}}" hint-placeholder-val="{{ false }}">
           <div style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 6px 12px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow)">
@@ -929,14 +938,6 @@ a{color:#1B6AB5}
           <p style="margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4">About 2 litres (68 oz) a day is a common starting point; adjust for your body, activity and climate.</p>
         </section>
 
-        <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow)">
-          <h2 style="margin: 0; font-size: 16px; font-weight: 800">Units</h2>
-          <div role="group" aria-label="Units" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--soft); border-radius: 12px">
-            <sc-for list="{{unitOpts}}" as="o" hint-placeholder-count="2">
-              <button class="wt-press" type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">{{o.label}}</button>
-            </sc-for>
-          </div>
-        </section>
 
         <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow)">
           <h2 style="margin: 0; font-size: 16px; font-weight: 800">Schedule &amp; reminders</h2>
@@ -969,14 +970,6 @@ a{color:#1B6AB5}
           <p style="margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4">{{notifyNote}}</p>
         </section>
 
-        <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow)">
-          <h2 style="margin: 0; font-size: 16px; font-weight: 800">Streaks</h2>
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px">
-            <span id="wt-lbl-grace" style="font-size: 16px; font-weight: 700">Weekly grace day</span>
-            <button class="wt-press" type="button" role="switch" aria-checked="{{graceAttr}}" aria-labelledby="wt-lbl-grace" onClick="{{toggleGrace}}" style="{{graceSwitch}}"><span style="{{graceKnob}}"></span></button>
-          </div>
-          <p style="margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4">When on, the first missed day of each week (Monday to Sunday) is protected while you have a streak going: the streak continues and the ocean doesn't shrink. It applies to days from when you turn it on.</p>
-        </section>
 
         <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow)">
           <h2 style="margin: 0; font-size: 16px; font-weight: 800">Appearance &amp; feel</h2>
@@ -998,6 +991,27 @@ a{color:#1B6AB5}
           </sc-if>
         </section>
 
+        <button class="wt-ghost wt-press" type="button" onClick="{{toggleMoreSettings}}" aria-expanded="{{moreSettingsAttr}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--text); cursor: pointer; font-family: inherit; text-align: left">
+          <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">{{moreSettingsLabel}}</span><span style="font-size: 13px; color: var(--muted)">{{moreSettingsHint}}</span></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{moreChevron}}"><path d="M6 9l6 6 6-6"></path></svg>
+        </button>
+        <sc-if value="{{moreSettings}}" hint-placeholder-val="{{ false }}">
+        <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow)">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 800">Units</h2>
+          <div role="group" aria-label="Units" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--soft); border-radius: 12px">
+            <sc-for list="{{unitOpts}}" as="o" hint-placeholder-count="2">
+              <button class="wt-press" type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">{{o.label}}</button>
+            </sc-for>
+          </div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow)">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 800">Streaks</h2>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px">
+            <span id="wt-lbl-grace" style="font-size: 16px; font-weight: 700">Weekly grace day</span>
+            <button class="wt-press" type="button" role="switch" aria-checked="{{graceAttr}}" aria-labelledby="wt-lbl-grace" onClick="{{toggleGrace}}" style="{{graceSwitch}}"><span style="{{graceKnob}}"></span></button>
+          </div>
+          <p style="margin: 0; font-size: 13px; color: var(--muted); line-height: 1.4">When on, the first missed day of each week (Monday to Sunday) is protected while you have a streak going: the streak continues and the ocean doesn't shrink. It applies to days from when you turn it on.</p>
+        </section>
         <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow)">
           <h2 style="margin: 0; font-size: 16px; font-weight: 800">Drink types &amp; shortcuts</h2>
           <div style="display: flex; flex-wrap: wrap; gap: 8px">
@@ -1038,6 +1052,7 @@ a{color:#1B6AB5}
             </div>
           </sc-if>
         </section>
+        </sc-if>
       </div>
     </sc-if>
   </div>
@@ -1114,6 +1129,32 @@ var WT_FG_BUBBLES = (function () {
 })();
 var WT_QUICK = [{ name: 'Cup', ml: 150 }, { name: 'Glass', ml: 250 }, { name: 'Bottle', ml: 500 }];
 // Drip's wardrobe, easiest first. Unlocks are worked out from the log, so they can't be lost.
+// A light tap of haptic feedback. iPhone ignores navigator.vibrate; there, toggling a hidden
+// system switch gives the same tick the system switches give (iOS 18 and later).
+function wtHaptic(ms) {
+  try {
+    if (navigator.vibrate && !/iP(hone|ad|od)/.test(navigator.userAgent)) { navigator.vibrate(ms || 10); return; }
+    var l = wtHaptic.el;
+    if (!l) {
+      l = document.createElement('label');
+      l.setAttribute('aria-hidden', 'true');
+      l.style.cssText = 'position:fixed;left:-100px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+      var i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
+      l.appendChild(i); document.body.appendChild(l); wtHaptic.el = l;
+    }
+    l.click();
+  } catch (e) {}
+}
+
+// Something new from Drip every day (the brain tunes out a line it sees every time).
+var WT_LINES_START = ['let’s start splashing.', 'first sip of the day?', 'Drip is waiting for a drink.', 'one glass to get going?', 'a fresh day, a fresh glass.'];
+var WT_LINES_GOING = ['keep it flowing.', 'small sips add up.', 'Drip is cheering you on.', 'fun fact: your brain is about 75% water.', 'feeling tired? Try a glass of water.', 'water helps you focus.', 'the ocean is counting on you.', 'every sip counts.', 'thirst can feel like hunger.', 'keep a bottle in sight today.', 'a glass now beats a gallon later.', 'fun fact: water covers 71% of Earth.'];
+var WT_LINES_DONE = ['you did it today!', 'goal reached — Drip is proud.', 'happy ocean, happy Drip.', 'hydration hero of the day!'];
+function wtDayLine(list, d) { var n = Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000); return list[n % list.length]; }
+
+// One-time note about what changed, so an update is noticed.
+var WT_NEWS = { id: 'feel-1', title: 'Fresh this week', text: 'Water-drop sounds, taps you can feel, a new line from Drip every day, and simpler Settings.' };
+
 var WT_WARDROBE = [
   { id: 'bow', name: 'Ribbon bow', need: 'Ready to wear' },
   { id: 'sunhat', name: 'Sun hat', need: 'Meet your goal once' },
@@ -1185,6 +1226,7 @@ function wtLoad() {
     notice: data.notice || null,
     celebratedDay: data.celebratedDay || null,
     claimed: data.claimed && typeof data.claimed === 'object' ? data.claimed : {},
+    newsSeen: data.newsSeen || null,
     wear: typeof data.wear === 'string' || data.wear === null ? data.wear : undefined,
     wardSeen: data.wardSeen && typeof data.wardSeen === 'object' ? data.wardSeen : {}
   };
@@ -1315,6 +1357,7 @@ class Component extends DCLogic {
     };
     try { this.keyRaf = requestAnimationFrame(keyTick); } catch (e) {}
     // Unlock anything already earned (e.g. migrated data) without a toast.
+    if (!this.state.entries.length && !this.state.newsSeen) this.setState({ newsSeen: WT_NEWS.id });
     this.checkWardrobe(this.state, !Object.keys(this.state.wardSeen || {}).length);
     var newly = this.newlyEarned(this.state);
     if (newly.length) {
@@ -1347,7 +1390,7 @@ class Component extends DCLogic {
     var prevState = this._prev || s;
     this._prev = s;
     if (prevState === s) return;
-    if (s.entries !== prevState.entries || s.settings !== prevState.settings || s.types !== prevState.types || s.shortcuts !== prevState.shortcuts || s.unlocked !== prevState.unlocked || s.goalHistory !== prevState.goalHistory || s.graceSince !== prevState.graceSince || s.ocean !== prevState.ocean || s.notice !== prevState.notice || s.celebratedDay !== prevState.celebratedDay || s.claimed !== prevState.claimed || s.wear !== prevState.wear || s.wardSeen !== prevState.wardSeen) {
+    if (s.entries !== prevState.entries || s.settings !== prevState.settings || s.types !== prevState.types || s.shortcuts !== prevState.shortcuts || s.unlocked !== prevState.unlocked || s.goalHistory !== prevState.goalHistory || s.graceSince !== prevState.graceSince || s.ocean !== prevState.ocean || s.notice !== prevState.notice || s.celebratedDay !== prevState.celebratedDay || s.claimed !== prevState.claimed || s.wear !== prevState.wear || s.wardSeen !== prevState.wardSeen || s.newsSeen !== prevState.newsSeen) {
       this.save();
     }
     var recordsChanged = s.entries !== prevState.entries || s.goalHistory !== prevState.goalHistory || s.settings.grace !== prevState.settings.grace || s.graceSince !== prevState.graceSince;
@@ -1381,7 +1424,7 @@ class Component extends DCLogic {
       var m = this.model(s, Date.now());
       window.localStorage.setItem(WT_KEY, JSON.stringify({
         entries: s.entries, settings: s.settings, types: s.types, shortcuts: s.shortcuts, unlocked: s.unlocked, nextId: s.nextId,
-        goalHistory: s.goalHistory, graceSince: s.graceSince, ocean: s.ocean, notice: s.notice, celebratedDay: s.celebratedDay, claimed: s.claimed, wear: s.wear === undefined ? null : s.wear, wardSeen: s.wardSeen,
+        goalHistory: s.goalHistory, graceSince: s.graceSince, ocean: s.ocean, notice: s.notice, celebratedDay: s.celebratedDay, claimed: s.claimed, wear: s.wear === undefined ? null : s.wear, wardSeen: s.wardSeen, newsSeen: s.newsSeen,
         // Derived daily completion records (one per calendar day), kept for reference; always recomputed from entries.
         days: m.status
       }));
@@ -1477,7 +1520,7 @@ class Component extends DCLogic {
   wear(id) {
     var on = this.state.wear === id ? null : id;
     this.setState({ wear: on, hatPop: on ? Date.now() : 0 });
-    if (on) { try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {} }
+    if (on) { wtHaptic(10); }
   }
   // Newly earned outfits go straight onto Drip, with a toast pointing to the wardrobe.
   checkWardrobe(s, quiet) {
@@ -1526,7 +1569,7 @@ class Component extends DCLogic {
   pet() {
     var n = (this.petCount = (this.petCount || 0) + 1);
     var msg = ['Squeak!', 'Hehe, that tickles!', 'Splash! Thanks, friend'][(n - 1) % 3];
-    try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+    wtHaptic(10);
     var id = 'pet' + Date.now();
     this.setState((s) => ({ petMsg: msg, pops: this.animOn() ? s.pops.concat([0, 1, 2, 3].map((i) => ({ id: id + '-' + i, left: 150 + i * 24, size: 8 + i * 3, delay: i * 0.08, drift: (i % 2 ? 1 : -1) * 12 }))) : s.pops }));
     this.later(() => this.setState((s) => ({ pops: s.pops.filter((p) => String(p.id).indexOf(id) !== 0) })), 3200);
@@ -1566,18 +1609,20 @@ class Component extends DCLogic {
       if (!AC) return;
       this.ac = this.ac || new AC();
       var ac = this.ac;
-      var notes = fanfare ? [660, 880, 1100] : [520];
-      notes.forEach((f, i) => {
-        var t0 = ac.currentTime + i * 0.11;
+      if (ac.state === 'suspended' && ac.resume) ac.resume();
+      // A water drop: a quick upward "bloop" that dies away. A goal or reward gets a rising run of drops.
+      var drops = fanfare ? [[420, 1300], [520, 1650], [640, 2100], [760, 2600]] : [[380, 1250]];
+      drops.forEach((p, i) => {
+        var t0 = ac.currentTime + 0.01 + i * 0.09;
         var o = ac.createOscillator(), g = ac.createGain();
         o.type = 'sine';
-        o.frequency.setValueAtTime(f, t0);
-        o.frequency.exponentialRampToValueAtTime(f * 1.6, t0 + 0.12);
+        o.frequency.setValueAtTime(p[0], t0);
+        o.frequency.exponentialRampToValueAtTime(p[1], t0 + 0.07);
         g.gain.setValueAtTime(0.0001, t0);
-        g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28);
+        g.gain.exponentialRampToValueAtTime(0.22, t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
         o.connect(g); g.connect(ac.destination);
-        o.start(t0); o.stop(t0 + 0.3);
+        o.start(t0); o.stop(t0 + 0.18);
       });
     } catch (e) {}
   }
@@ -1608,7 +1653,7 @@ class Component extends DCLogic {
     }, () => {
       var after = this.xpInfo(this.state).level;
       this.chime(true);
-      try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+      wtHaptic(15);
       this.showToast(after > before ? '+' + xp + ' XP — level ' + after + '!' : '+' + xp + ' XP collected');
       if (this.animOn()) {
         var id = 'claim' + Date.now();
@@ -1616,6 +1661,22 @@ class Component extends DCLogic {
         this.later(() => this.setState((s) => ({ pops: s.pops.filter((p) => String(p.id).indexOf(id) !== 0) })), 3200);
       }
     });
+  }
+
+  // Tab bar: a light tap; tapping the tab you're on scrolls back to the top.
+  goTab(tab, extra) {
+    wtHaptic(6);
+    if (this.state.tab === tab) {
+      var sc = document.querySelector('.wt-scroll');
+      if (sc && sc.scrollTop > 0) {
+        var from = sc.scrollTop, t0 = 0, ease = (t) => 1 - Math.pow(1 - t, 3);
+        var step = (ts) => { t0 = t0 || ts; var p = Math.min(1, (ts - t0) / 320); sc.scrollTop = from * (1 - ease(p)); if (p < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      }
+      return;
+    }
+    this.setState(Object.assign({ tab: tab }, extra || {}));
+    var sc2 = document.querySelector('.wt-scroll'); if (sc2) sc2.scrollTop = 0;
   }
 
   showToast(text, undo) {
@@ -1692,7 +1753,7 @@ class Component extends DCLogic {
         this.chime(true);
       }
     }, 1500);
-    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+    wtHaptic(12);
     if (before < g && before + ml >= g && this.state.celebratedDay !== m0.todayKey) {
       // Goal completed for the first time today: celebrate once, then back to idle.
       var streak = m0.current + 1;
@@ -1832,7 +1893,7 @@ class Component extends DCLogic {
     try { window.localStorage.removeItem(WT_KEY); window.localStorage.removeItem(WT_OLD_KEY); } catch (e) {}
     var today = wtKey(new Date());
     this.setState({
-      entries: [], settings: Object.assign({}, WT_DEFAULT_SETTINGS), types: WT_DEFAULT_TYPES.slice(), shortcuts: [], unlocked: {}, nextId: 1, claimed: {}, wear: 'bow', wardSeen: { bow: Date.now() },
+      entries: [], settings: Object.assign({}, WT_DEFAULT_SETTINGS), types: WT_DEFAULT_TYPES.slice(), shortcuts: [], unlocked: {}, nextId: 1, claimed: {}, newsSeen: WT_NEWS.id, wear: 'bow', wardSeen: { bow: Date.now() },
       goalHistory: [{ from: '0000-00-00', ml: WT_DEFAULT_SETTINGS.goalMl }], graceSince: null, ocean: { day: today, streak: 0, missedRun: 0, level: 100, state: 'healthy' }, notice: null, celebratedDay: null,
       lastAddedId: null, lastAdd: null, editId: null, confirmReset: false, hDay: today, hWeekEnd: today, hMonth: today.slice(0, 7),
       goalDraft: '', goalError: '', notifyState: 'idle', tab: 'today'
@@ -1895,7 +1956,6 @@ class Component extends DCLogic {
     var oLevel = s.oceanReady || !s.ocean ? stats.level : s.ocean.level;
     if (oc === 'low' && mood === 'sleepy') moodText = 'Sleepy and thirsty…';
     else if (oc === 'declining' && (mood === 'sleepy' || mood === 'waking')) moodText = 'A little worried about the ocean';
-    else if (oc === 'recovery') moodText = 'Ocean Rescue: ' + stats.level + '% refilled';
     else if (oc === 'thriving' && mood !== 'celebrating' && mood !== 'sleepy') moodText = moodText + ' · ocean thriving';
     var sat = { thriving: 1.15, healthy: 1, recovery: 0.8 + 0.2 * stats.todayRatio, declining: 0.75, low: 0.55 }[oc];
     var bright = { thriving: 1.04, healthy: 1, recovery: 0.9 + 0.1 * stats.todayRatio, declining: 0.92, low: 0.82 }[oc];
@@ -1918,7 +1978,7 @@ class Component extends DCLogic {
 
     var hour = now.getHours();
     var greeting = hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-    greeting += total >= goal ? ' — you did it today!' : total > 0 ? ' — keep it flowing.' : ' — let’s start splashing.';
+    greeting += ' — ' + wtDayLine(total >= goal ? WT_LINES_DONE : total > 0 ? WT_LINES_GOING : WT_LINES_START, now);
 
     var tabStyle = (on) => 'display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 56px; padding: 6px 2px; position: relative; z-index: 1; border: 0; border-radius: 22px; background: transparent; font-size: 13px; font-weight: ' + (on ? '800' : '700') + '; color: ' + (on ? 'var(--ink)' : 'var(--muted)') + '; cursor: pointer';
     var seg = (on) => 'min-height: 44px; border: 0; border-radius: 8px; font-size: 14px; font-weight: 800; cursor: pointer; ' + (on ? 'background: var(--sel); color: var(--selt); box-shadow: var(--shadow)' : 'background: transparent; color: var(--muted)');
@@ -2291,10 +2351,16 @@ class Component extends DCLogic {
 
       // Toast + nav
       toast: !!s.toast, toastText: s.toast ? s.toast.text : '', toastUndo: !!(s.toast && s.toast.undo && s.lastAddedId !== null),
-      goToday: () => this.setState({ tab: 'today', editId: null }),
-      goHistory: () => this.setState({ tab: 'history', editId: null, hDay: todayKey, hWeekEnd: todayKey, hMonth: todayKey.slice(0, 7) }),
-      goAwards: () => this.setState({ tab: 'awards', editId: null }),
-      goSettings: () => this.setState({ tab: 'settings', editId: null, confirmReset: false }),
+      goToday: () => this.goTab('today', { editId: null }),
+      goHistory: () => this.goTab('history', { editId: null, hDay: todayKey, hWeekEnd: todayKey, hMonth: todayKey.slice(0, 7) }),
+      goAwards: () => this.goTab('awards', { editId: null }),
+      goSettings: () => this.goTab('settings', { editId: null, confirmReset: false, moreSettings: false }),
+      showNews: s.tab === 'today' && s.newsSeen !== WT_NEWS.id, newsTitle: WT_NEWS.title, newsText: WT_NEWS.text,
+      dismissNews: () => { wtHaptic(8); this.setState({ newsSeen: WT_NEWS.id }); },
+      moreSettings: !!s.moreSettings, moreSettingsLabel: s.moreSettings ? 'Fewer settings' : 'More settings',
+      moreSettingsHint: s.moreSettings ? '' : 'Units, grace day, drink types, your data',
+      moreSettingsAttr: s.moreSettings ? 'true' : 'false', moreChevron: 'transition: transform .2s ease; transform: rotate(' + (s.moreSettings ? 180 : 0) + 'deg)',
+      toggleMoreSettings: () => { wtHaptic(8); this.setState((ss) => ({ moreSettings: !ss.moreSettings })); },
       todayCurrent: s.tab === 'today' ? 'page' : 'false',
       historyCurrent: s.tab === 'history' ? 'page' : 'false',
       awardsCurrent: s.tab === 'awards' ? 'page' : 'false',
